@@ -1,4 +1,6 @@
 __pycache__/
 .venv/
+venv/
+*.egg-info/
 *.pkl
 .idea/
