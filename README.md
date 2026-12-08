@@ -43,7 +43,7 @@ The **EyeTrax** package provides two command‑line entry points
 
 | Command | Purpose |
 |---------|---------|
-| `eyetrax-demo` | Run an on‑screen gaze overlay demo |
+| `eyetrax-demo` | Run an on-screen gaze overlay demo with a moving target to follow after calibration |
 | `eyetrax-virtualcam` | Stream the overlay to a virtual webcam |
 
 Options

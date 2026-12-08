@@ -91,9 +91,13 @@ def run_demo():
     MARGIN = 20
     cursor_alpha = 0.0
     cursor_step = 0.05
+    target_radius = 15
+    target_margin = target_radius + 20
+    target_travel_duration = 5.0
 
     with camera(camera_index) as cap, fullscreen("Gaze Estimation"):
         prev_time = time.time()
+        demo_start = time.monotonic()
 
         for frame in iter_frames(cap):
             features, blink_detected = gaze_estimator.extract_features(frame)
@@ -121,6 +125,23 @@ def run_demo():
 
             if x_pred is not None and y_pred is not None and cursor_alpha > 0:
                 draw_cursor(canvas, x_pred, y_pred, cursor_alpha)
+
+            travel = (time.monotonic() - demo_start) % (2 * target_travel_duration)
+            progress = travel / target_travel_duration
+            if progress > 1:
+                progress = 2 - progress
+            target_x = target_margin + int(
+                progress * (screen_width - 2 * target_margin)
+            )
+            target_y = screen_height // 2
+            cv2.circle(
+                canvas,
+                (target_x, target_y),
+                target_radius,
+                (0, 255, 0),
+                -1,
+                cv2.LINE_AA,
+            )
 
             thumb = make_thumbnail(frame, size=(cam_width, cam_height), border=BORDER)
             h, w = thumb.shape[:2]
