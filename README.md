@@ -70,6 +70,11 @@ eyetrax-demo --filter kalman_ema --ema-alpha 0.5
 
 # Dense grid calibration (higher spatial coverage)
 eyetrax-demo --calibration dense --grid-rows 7 --grid-cols 7
+
+# Send live gaze coordinates to an ESP32 over USB serial
+# Example Linux path: /dev/ttyACM0
+# Example Windows path: COM3
+eyetrax-demo --serial-port /dev/ttyACM0 --serial-baud 115200
 ```
 
 ```bash

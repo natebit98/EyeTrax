@@ -70,6 +70,18 @@ def parse_common_args():
         default=None,
         help="Path to a previously-trained gaze model",
     )
+    parser.add_argument(
+        "--serial-port",
+        type=str,
+        default=None,
+        help="Serial port for streaming gaze coordinates to an ESP32 or other device (e.g. COM3 or /dev/ttyACM0)",
+    )
+    parser.add_argument(
+        "--serial-baud",
+        type=int,
+        default=115200,
+        help="Baud rate for the serial gaze stream, default is 115200",
+    )
 
     return parser.parse_args()
 

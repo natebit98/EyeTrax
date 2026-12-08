@@ -18,6 +18,7 @@ dependencies    = [
   "scipy>=1.10",
   "screeninfo>=0.8",
   "pyvirtualcam>=0.10",
+  "pyserial>=3.5",
 ]
 
 classifiers = [

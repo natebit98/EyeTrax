@@ -19,6 +19,7 @@ from eyetrax.filters import (
     make_kalman,
 )
 from eyetrax.gaze import GazeEstimator
+from eyetrax.serial_bridge import USBSerialGazeOutput
 from eyetrax.utils.draw import draw_cursor, make_thumbnail
 from eyetrax.utils.screen import get_screen_size
 from eyetrax.utils.video import camera, fullscreen, iter_frames
@@ -33,6 +34,12 @@ def run_demo():
     background_path = args.background
     confidence_level = args.confidence
     ema_alpha = args.ema_alpha
+
+    serial_output = None
+    serial_port = args.serial_port or os.environ.get("EYETRAX_SERIAL_PORT")
+    if serial_port:
+        serial_output = USBSerialGazeOutput(port=serial_port, baudrate=args.serial_baud)
+        print(f"[demo] Serial gaze output enabled on {serial_output.port} at {args.serial_baud} baud")
 
     gaze_estimator = GazeEstimator(model_name=args.model)
 
@@ -97,11 +104,15 @@ def run_demo():
                 x_pred, y_pred = smoother.step(x, y)
                 contours = smoother.debug.get("contours", [])
                 cursor_alpha = min(cursor_alpha + cursor_step, 1.0)
+                if serial_output is not None:
+                    serial_output.update(x_pred, y_pred)
             else:
                 x_pred = y_pred = None
                 blink_detected = True
                 contours = []
                 cursor_alpha = max(cursor_alpha - cursor_step, 0.0)
+                if serial_output is not None:
+                    serial_output.update(None, None)
 
             canvas = background.copy()
 
@@ -145,6 +156,9 @@ def run_demo():
             cv2.imshow("Gaze Estimation", canvas)
             if cv2.waitKey(1) == 27:
                 break
+
+    if serial_output is not None:
+        serial_output.close()
 
 
 if __name__ == "__main__":
